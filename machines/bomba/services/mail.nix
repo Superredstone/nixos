@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 let
   fqdn = "mail.patrickcanal.it";
 in
@@ -22,6 +22,9 @@ in
     "[::1]/128"
     "10.88.0.0/16"
   ];
+
+  # Treat podman0 like localhost in rspamd too: skips spam checks and DKIM-signs relayed mail
+  services.rspamd.overrides."options.inc".text = lib.mkForce "local_addrs = [::1/128, 127.0.0.0/8, 10.88.0.0/16]";
 
   mailserver = {
     enable = true;
