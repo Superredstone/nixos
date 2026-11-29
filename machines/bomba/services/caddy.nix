@@ -52,6 +52,9 @@
       "navidrome.patrickcanal.it".extraConfig = ''
         reverse_proxy :${toString config.services.navidrome.settings.Port}
       '';
+      "fluxer.patrickcanal.it".extraConfig = ''
+        reverse_proxy 127.0.0.1:8030
+      '';
       "yamtrack.patrickcanal.it".extraConfig = ''
         reverse_proxy :8014
       '';

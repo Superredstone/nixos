@@ -6,6 +6,7 @@
     ./caddy.nix
     ./cron.nix
     ./fail2ban.nix
+    ./fluxer.nix
     ./gitea.nix
     ./home-assistant.nix
     ./homebox.nix
