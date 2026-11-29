@@ -137,6 +137,7 @@ in
 
     lidarr = {
       enable = true;
+      settings.server.port = lidarrPort;
       config = {
         apiKey._secret = config.sops.secrets.lidarr_api_key.path;
         # Built-in "Any" profile, edited in place so existing artists keep it: only FLAC-class or 320-class, upgrade to lossless
