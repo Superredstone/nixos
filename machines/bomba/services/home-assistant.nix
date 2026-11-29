@@ -10,6 +10,7 @@
     ];
     config = {
       default_config = { };
+      "automation ui" = "!include automations.yaml";
     };
   };
 }
