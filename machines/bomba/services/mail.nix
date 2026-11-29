@@ -16,6 +16,13 @@ in
   # Gmail hates me
   services.postfix.settings.main.inet_protocols = "ipv4";
 
+  # Let containers on the default podman network (podman0, e.g. Fluxer) relay without auth via host.containers.internal:25
+  services.postfix.settings.main.mynetworks = [
+    "127.0.0.0/8"
+    "[::1]/128"
+    "10.88.0.0/16"
+  ];
+
   mailserver = {
     enable = true;
     listeners.submission.enable = true;
