@@ -1,7 +1,7 @@
 { ... }:
 {
   virtualisation.oci-containers.containers.fluxer = {
-    image = "ghcr.io/fluxerapp/fluxer:2026.1129.154549";
+    image = "ghcr.io/fluxerapp/fluxer:latest";
     environment = {
       FLUXER_INSTALL_METHOD = "compose";
       FLUXER_DOMAIN = "fluxer.patrickcanal.it";
