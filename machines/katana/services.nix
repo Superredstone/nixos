@@ -19,7 +19,7 @@
     max-cache-ttl = 34560000;
     default-cache-ttl-ssh = 34560000;
     max-cache-ttl-ssh = 34560000;
-    allow-preset-passphrase = true;
+    allow-preset-passphrase = "";
   };
 
   # Unlock GPG keys listed in ~/.pam-gnupg with the login password (passphrase must match)
