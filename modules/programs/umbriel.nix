@@ -1,6 +1,17 @@
-{ pkgs, ... }:
+{ pkgs, currentSystemUser, ... }:
 {
   programs.umbriel.enable = true;
+
+  # let noctalia sync its appearance to the greeter without a password prompt
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.policykit.exec" &&
+          subject.user == "${currentSystemUser}" &&
+          /\/noctalia-greeter-apply-appearance$/.test(action.lookup("program") || "")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 
   services = {
     dbus.packages = [ pkgs.nautilus ];
