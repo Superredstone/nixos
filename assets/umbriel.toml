@@ -3,7 +3,8 @@
 
 [include.optional]
 # Noctalia theme, if it generates one
-files = ["noctalia.toml"]
+# absolute: config.toml is a symlink into /nix/store, so relative paths resolve there
+files = ["/home/r3ddy/.config/umbriel/noctalia.toml"]
 
 [general]
 autostart = ["noctalia"]
