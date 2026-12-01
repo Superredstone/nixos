@@ -13,6 +13,7 @@ in
 
   ]
   ++ (if builtins.elem "niri" currentSystemDe then [ ./niri.nix ] else [ ])
+  ++ (if builtins.elem "umbriel" currentSystemDe then [ ./umbriel.nix ] else [ ])
   ++ (if builtins.elem "gnome" currentSystemDe then [ ./gnome.nix ] else [ ])
   ++ (if builtins.elem "plasma" currentSystemDe then [ ./plasma.nix ] else [ ]);
 

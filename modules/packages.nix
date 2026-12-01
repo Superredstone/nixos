@@ -130,13 +130,15 @@
         gnomeExtensions.wallpaper-slideshow
       ];
 
-      niriPackages = lib.optionals (builtins.elem "niri" currentSystemDe) [
-        gnome-keyring
-        loupe
-        nautilus
-        noctalia
-        papers
-      ];
+      niriPackages =
+        lib.optionals (builtins.elem "niri" currentSystemDe || builtins.elem "umbriel" currentSystemDe)
+          [
+            gnome-keyring
+            loupe
+            nautilus
+            noctalia
+            papers
+          ];
     in
     basePackages
     ++ guiPackages

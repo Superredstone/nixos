@@ -294,7 +294,7 @@ source = "builtin"
 wallpaper_scheme = "dysfunctional"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "niri", "qt" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "qt", "umbriel" ]
     community_ids = [ "discord", "telegram", "libreoffice", "vscode", "heroiclauncher", "prismlauncher", "steam", "obs", "lazygit" ]
 
 [wallpaper]

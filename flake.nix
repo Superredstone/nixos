@@ -93,8 +93,8 @@
         user = username;
         email = personalEmail;
         gamingSystem = true;
-        # Currently supported: plasma, gnome, niri and none
-        desktopEnvironment = [ "niri" ];
+        # Currently supported: plasma, gnome, niri, umbriel and none
+        desktopEnvironment = [ "umbriel" ];
         enableZram = true;
         additionalModules = [
         ];
