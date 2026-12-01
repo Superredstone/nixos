@@ -45,10 +45,6 @@ mode = "1920x1080@60.000"
 border_width = 2
 corner_radius = 8
 
-[colors.border]
-focused = "#7FC8FFFF"
-unfocused = "#505050FF"
-
 [appearance.shadow]
 enabled = true
 softness = 30
