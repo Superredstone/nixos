@@ -26,8 +26,6 @@ accel_profile = "flat"
 [input.mouse]
 accel_profile = "flat"
 sensitivity = 0.01
-# Hold right click and move to pan
-scroll_button = "MouseRight"
 
 [output.eDP-1]
 mode = "1920x1080@144.003"
