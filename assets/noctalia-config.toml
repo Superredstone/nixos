@@ -269,7 +269,7 @@ panel_placement = "attached"
 server_url = "https://vaultwarden.patrickcanal.it"
 
 [plugins]
-enabled = [ "damian-ds7/battery-threshold", "noctalia/bongocat", "noctalia/timer" ]
+enabled = [ "barrulus/umbriel-shaders", "damian-ds7/battery-threshold", "noctalia/bongocat", "noctalia/timer" ]
 
 [shell]
 app_icon_color = "on_surface_variant"

@@ -4,7 +4,11 @@
 [include.optional]
 # Noctalia theme, if it generates one
 # absolute: config.toml is a symlink into /nix/store, so relative paths resolve there
-files = ["/home/r3ddy/.config/umbriel/noctalia.toml"]
+files = [
+  "/home/r3ddy/.config/umbriel/noctalia.toml",
+  # Written by the barrulus/umbriel-shaders noctalia plugin
+  "/home/r3ddy/.config/umbriel/noctalia-shaders.toml",
+]
 
 [general]
 autostart = ["noctalia"]
