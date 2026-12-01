@@ -47,6 +47,7 @@
         glab
         gnumake
         htop
+        inputs.llm-agents.packages.${stdenv.hostPlatform.system}.claude-code
         jq
         just
         killall
