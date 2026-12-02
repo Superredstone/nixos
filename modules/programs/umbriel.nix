@@ -5,9 +5,8 @@
   # let noctalia sync its appearance to the greeter without a password prompt
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {
-      if (action.id == "org.freedesktop.policykit.exec" &&
-          subject.user == "${currentSystemUser}" &&
-          /\/noctalia-greeter-apply-appearance$/.test(action.lookup("program") || "")) {
+      if (action.id == "org.noctalia.greeter.sync-appearance" &&
+          subject.user == "${currentSystemUser}") {
         return polkit.Result.YES;
       }
     });
