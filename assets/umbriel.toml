@@ -248,3 +248,8 @@ blur_optimized = false
 enabled = true
 delay_ms = 100
 action = "overview-open"
+
+[hot_corners.top_right]
+enabled = true
+delay_ms = 100
+action = "overview-open"
