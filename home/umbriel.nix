@@ -1,9 +1,14 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 {
   programs.noctalia = {
     enable = true;
     settings = ../assets/noctalia-config.toml;
   };
+
+  # input for the kitty user template in noctalia-config.toml
+  xdg.configFile."noctalia/templates/kitty.conf".source =
+    "${config.programs.noctalia.package}/share/noctalia/assets/templates/kitty/kitty.conf";
+  xdg.configFile."noctalia/templates/terminal-sequences".source = ../assets/noctalia-terminal-sequences;
 
   gtk = {
     enable = true;

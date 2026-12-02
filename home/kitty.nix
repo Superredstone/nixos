@@ -3,7 +3,8 @@
   programs.kitty = {
     enable = true;
     themeFile = "Catppuccin-Mocha";
-    extraConfig = "		";
+    # written by noctalia's kitty template; overrides Catppuccin, which stays as the fallback when the file is missing.
+    extraConfig = "include themes/noctalia.conf";
     enableGitIntegration = true;
     settings = {
       enable_audio_bell = false;

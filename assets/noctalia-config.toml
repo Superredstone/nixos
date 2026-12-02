@@ -294,8 +294,19 @@ source = "builtin"
 wallpaper_scheme = "dysfunctional"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "qt", "umbriel" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "qt", "umbriel" ]
     community_ids = [ "discord", "telegram", "libreoffice", "vscode", "heroiclauncher", "prismlauncher", "steam", "obs", "lazygit" ]
+
+    # writes kitty's theme file for new windows; the built-in kitty template's hook can't edit the read-only home-manager kitty.conf
+    [theme.templates.user.kitty]
+    input_path = "templates/kitty.conf"
+    output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia.conf"
+
+    # recolors already-open terminals live via OSC escape sequences
+    [theme.templates.user.terminal-sequences]
+    input_path = "templates/terminal-sequences"
+    output_path = "~/.cache/terminal-sequences"
+    post_hook = "tee /dev/pts/[0-9]* < ~/.cache/terminal-sequences > /dev/null"
 
 [wallpaper]
 directory = "/home/r3ddy/Pictures/Wallpapers"
