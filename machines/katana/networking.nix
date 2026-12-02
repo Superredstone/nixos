@@ -7,10 +7,12 @@
       checkReversePath = false;
       allowedUDPPorts = [
         25565
+        8060
       ];
       allowedTCPPorts = [
         25565
         8000
+        8061
         8402
       ];
     };
