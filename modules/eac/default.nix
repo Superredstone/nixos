@@ -31,7 +31,7 @@
   # binary at its own paths, so those keep systemd-boot.
   installSignedSystemdBoot = pkgs.writeShellApplication {
     name = "install-opensuse-systemd-boot";
-    runtimeInputs = with pkgs; [coreutils diffutils gnugrep util-linux efibootmgr];
+    runtimeInputs = with pkgs; [coreutils diffutils gnugrep gnused util-linux efibootmgr];
     text = ''
       put() {
         cmp -s "$1" "$2" && return
@@ -58,6 +58,13 @@
         efibootmgr -q -c -d "/dev/$(lsblk -no PKNAME "$src")" -p "$(cat "/sys/class/block/$(basename "$src")/partition")" \
           -L 'EAC shim' -l '\EFI\opensuse\shim.efi'
       fi
+      # bootctl moves "Linux Boot Manager" first; without shim the firmware rejects it.
+      shimnum=$(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\* EAC shim.*/\1/p' | head -1)
+      order=$(efibootmgr | sed -n 's/^BootOrder: //p')
+      case "$order" in
+        "$shimnum"*) ;;
+        *) efibootmgr -q -o "$(echo "$shimnum,$order" | sed "s/,$shimnum//g; s/,$//")" ;;
+      esac
     '';
   };
 

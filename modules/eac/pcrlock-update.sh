@@ -69,7 +69,8 @@ add() { # command line file (empty: the running boot's), initrd
 add "" /run/booted-system/initrd
 
 # Newest entries first: older generations past the limit fall back to the passphrase.
-grep -H '^version ' "$esp"/loader/entries/nixos-*.conf | sort -t' ' -k2,2nr | cut -d: -f1 |
+grep -H '^title ' "$esp"/loader/entries/nixos-*.conf |
+  sed -n 's/^\([^:]*\):.*Generation \([0-9]*\).*/\2 \1/p' | sort -nr | cut -d' ' -f2 |
   while read -r entry; do
     name=$(basename "$entry" .conf)
     linux=$(sed -n 's/^linux //p' "$entry")
