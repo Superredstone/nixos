@@ -76,6 +76,12 @@
       "koito.patrickcanal.it".extraConfig = ''
         reverse_proxy :8019
       '';
+      "katana.patrickcanal.it".extraConfig = ''
+        handle /.well-known/acme-challenge/* {
+          reverse_proxy 192.168.1.126:8402
+        }
+        reverse_proxy 192.168.1.126:8061
+      '';
     };
   };
 }
