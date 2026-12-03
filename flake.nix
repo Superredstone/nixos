@@ -50,10 +50,10 @@
         (final: prev: {
           quiver-launcher = prev.stdenvNoCC.mkDerivation rec {
             pname = "quiver-launcher";
-            version = "4.0.0-beta.12";
+            version = "4.0.0";
             src = prev.fetchurl {
               url = "https://github.com/tgeorgiadis/quiver-launcher/releases/download/v${version}/QuiverLauncher_${version}_amd64.AppImage";
-              hash = "sha256-DBWvWgjf68yxZWrzcwhJbIE9ucam5ojURLchWWk07fc=";
+              hash = "sha256-/DEqBpdC/WFVRfaEt3PovLfb4BdHTIE/WalYf++Jrog=";
             };
             dontUnpack = true;
             dontFixup = true; # bundle ships its own loader and libs
