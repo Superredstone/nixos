@@ -295,7 +295,7 @@ wallpaper_scheme = "dysfunctional"
 
     [theme.templates]
     builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "qt", "umbriel" ]
-    community_ids = [ "discord", "telegram", "libreoffice", "vscode", "heroiclauncher", "prismlauncher", "steam", "obs", "lazygit" ]
+    community_ids = [ "neovim", "discord", "telegram", "libreoffice", "vscode", "heroiclauncher", "prismlauncher", "steam", "obs", "lazygit" ]
 
     # writes kitty's theme file for new windows; the built-in kitty template's hook can't edit the read-only home-manager kitty.conf
     [theme.templates.user.kitty]
