@@ -1,8 +1,8 @@
-# Rebuilds the systemd-pcrlock TPM2 policy that LUKS volumes are bound to: PCR 4 (boot
-# manager and kernel), 7 (Secure Boot state and signing authority) and 9 (kernel command
-# line and initrd), for the running boot plus the newest installed entries that fit. openSUSE's
+# Rebuilds the systemd-pcrlock TPM2 policy that LUKS volumes are bound to: PCR 7 (Secure
+# Boot state and signing authority) and 9 (kernel command line and initrd), for the running boot plus the newest installed entries that fit. openSUSE's
 # systemd-boot does not verify the initrd, so PCR 9 is what keeps a modified initrd from
-# unlocking the disk. A copy of the policy goes to the ESP for the initrd to read.
+# unlocking the disk. PCR 4 is left out: shim and firmware add measurements pcrlock cannot
+# predict, and Secure Boot (PCR 7) already pins who signed the boot loader and kernel. A copy of the policy goes to the ESP for the initrd to read.
 #
 # Usage: eac-pcrlock-update [--create]. Without --create it only refreshes an existing
 # policy, so it is a no-op before enrollment.
@@ -27,16 +27,13 @@ c=$(mktemp -d)
 trap 'rm -rf "$c"' EXIT
 
 # Only the success variants of the separators: the error ones never occur on a working
-# boot and would double the alternatives of PCR 4 and 7.
-cp -r "$systemd/lib/pcrlock.d/350-action-efi-application.pcrlock" \
-  "$systemd/lib/pcrlock.d/700-action-efi-exit-boot-services.pcrlock.d" "$c/"
+# boot and would double the alternatives of PCR 7.
 cp "$systemd/lib/pcrlock.d/400-secureboot-separator.pcrlock.d/300-0x00000000.pcrlock" "$c/400-secureboot-separator.pcrlock"
 cp "$systemd/lib/pcrlock.d/500-separator.pcrlock.d/300-0x00000000.pcrlock" "$c/500-separator.pcrlock"
-mkdir "$c"/{650-kernel,710-kernel-cmdline,720-kernel-initrd}.pcrlock.d
+mkdir "$c"/{710-kernel-cmdline,720-kernel-initrd}.pcrlock.d
 
 "$pcrlock" lock-secureboot-policy --pcrlock="$c/240-secureboot-policy.pcrlock"
 "$pcrlock" lock-secureboot-authority --pcrlock="$c/620-secureboot-authority.pcrlock"
-"$pcrlock" lock-pe --pcr=4 "$opensuse_sdboot" --pcrlock="$c/610-boot-loader.pcrlock"
 
 count() {
   set -- "$c/$1.pcrlock.d"/*.pcrlock
@@ -46,13 +43,12 @@ count() {
 # Adds one boot path unless that would exceed pcrlock's limit of 8 alternatives per PCR.
 # PCR 9 has one alternative per command line and initrd combination. Variants are named
 # by content, so identical ones collapse.
-add() { # kernel, command line file (empty: the running boot's), initrd
+add() { # command line file (empty: the running boot's), initrd
   local t=$c/try new=() f dest sum
   rm -rf "$t"
   mkdir "$t"
-  "$pcrlock" lock-pe --pcr=4 "$1" --pcrlock="$t/650-kernel"
-  "$pcrlock" lock-kernel-cmdline ${2:+"$2"} --pcrlock="$t/710-kernel-cmdline"
-  "$pcrlock" lock-kernel-initrd "$3" --pcrlock="$t/720-kernel-initrd"
+  "$pcrlock" lock-kernel-cmdline ${1:+"$1"} --pcrlock="$t/710-kernel-cmdline"
+  "$pcrlock" lock-kernel-initrd "$2" --pcrlock="$t/720-kernel-initrd"
   for f in "$t"/*; do
     sum=$(sha256sum <"$f")
     dest=$c/${f##*/}.pcrlock.d/${sum%% *}.pcrlock
@@ -62,7 +58,7 @@ add() { # kernel, command line file (empty: the running boot's), initrd
     fi
   done
   rm -rf "$t"
-  if [ "$(count 650-kernel)" -gt 8 ] || [ $(($(count 710-kernel-cmdline) * $(count 720-kernel-initrd))) -gt 8 ]; then
+  if [ $(($(count 710-kernel-cmdline) * $(count 720-kernel-initrd))) -gt 8 ]; then
     rm -f "${new[@]}"
     return 1
   fi
@@ -70,7 +66,7 @@ add() { # kernel, command line file (empty: the running boot's), initrd
 
 # The running boot must match the policy, or pcrlock drops the PCRs; the NixOS installer
 # may already have removed its entry.
-add /run/booted-system/kernel "" /run/booted-system/initrd
+add "" /run/booted-system/initrd
 
 # Newest entries first: older generations past the limit fall back to the passphrase.
 grep -H '^version ' "$esp"/loader/entries/nixos-*.conf | sort -t' ' -k2,2nr | cut -d: -f1 |
@@ -85,12 +81,12 @@ grep -H '^version ' "$esp"/loader/entries/nixos-*.conf | sort -t' ' -k2,2nr | cu
     fi
     # systemd-boot passes the initrd path, with backslashes, ahead of the entry's options.
     printf 'initrd=%s %s' "${initrd//\//\\}" "$options" >"$c/cmdline"
-    add "$esp$linux" "$c/cmdline" "$esp$initrd" ||
+    add "$c/cmdline" "$esp$initrd" ||
       echo "eac-pcrlock-update: $(sed -n 's/^title //p' "$entry") not covered (policy full); it will ask for the passphrase" >&2
   done
 rm -f "$c/cmdline"
 
-"$pcrlock" make-policy --components="$c" --pcr=4 --pcr=7 --pcr=9 --strict=yes
+"$pcrlock" make-policy --components="$c" --pcr=7 --pcr=9 --strict=yes
 
 cp "$state" "$esp/loader/eac-pcrlock.json.tmp"
 mv "$esp/loader/eac-pcrlock.json.tmp" "$esp/loader/eac-pcrlock.json"

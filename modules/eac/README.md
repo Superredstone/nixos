@@ -48,6 +48,5 @@ Keep a NixOS USB stick around in case the first Secure Boot boot fails.
 - The kernel is pinned: no `linuxPackages_latest` (overridden), no other out-of-tree modules.
 - Updating: run `opensuse/update.py`, then bump the NVIDIA userspace version and hashes in
   `machines/katana/eac.nix` to match the new KMP.
-- `eac-pcrlock-update` measures systemd-boot, not shim; untested together with `tpm2Unlock`.
-- TPM2 LUKS auto-unlock (`eac.tpm2Unlock`) is not enabled; the passphrase is still asked.
+- `tpm2Unlock` binds PCR 7 and 9 only; PCR 4 is unpredictable through shim.
 - Not verified: NVIDIA userspace 620.70.06 building in nixpkgs, PRIME offload with this setup.

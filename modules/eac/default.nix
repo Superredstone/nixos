@@ -122,8 +122,8 @@ in {
 
     tpm2Unlock = {
       enable = lib.mkEnableOption ''
-        unlocking LUKS volumes with the TPM2, bound by systemd-pcrlock to the boot manager,
-        kernel, Secure Boot state, kernel command line and initrd of the installed entries.
+        unlocking LUKS volumes with the TPM2, bound by systemd-pcrlock to the Secure Boot state,
+        signing authority, kernel command line and initrd of the installed entries.
         openSUSE's systemd-boot does not verify the initrd; this keeps a modified one from
         unlocking the disk. Enroll once with `eac-tpm2-enroll`
       '';

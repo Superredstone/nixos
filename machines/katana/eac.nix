@@ -6,6 +6,13 @@
     enable = true;
     kmps = [ "nvidia-open" ];
     shim = true; # firmware cannot enroll custom keys
+    tpm2Unlock = {
+      enable = true;
+      devices = [
+        "luks-1a5ef40f-3c13-4efb-ae65-da42d4bf30ef" # root
+        "luks-563ebcd9-614b-460f-af9a-5cf1d9c8bef5" # swap
+      ];
+    };
   };
 
   # Userspace must match the openSUSE-signed nvidia-open KMP pinned in modules/eac/opensuse/sources.nix.
