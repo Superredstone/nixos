@@ -34,6 +34,7 @@
         btop
         bun
         busybox
+        devenv
         dig
         distrobox
         dua
@@ -60,7 +61,6 @@
         openssl
         openvpn
         pinentry-tty
-        pkgs-small.devenv
         pre-commit
         python3
         ripgrep
