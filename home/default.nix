@@ -7,6 +7,7 @@
 {
   imports = [
     ./blackbox.nix
+    ./direnv.nix
     ./fish.nix
     ./git.nix
     ./kitty.nix
