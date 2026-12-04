@@ -9,6 +9,7 @@
   xdg.configFile."noctalia/templates/kitty.conf".source =
     "${config.programs.noctalia.package}/share/noctalia/assets/templates/kitty/kitty.conf";
   xdg.configFile."noctalia/templates/terminal-sequences".source = ../assets/noctalia-terminal-sequences;
+  xdg.configFile."noctalia/templates/zellij.kdl".source = ../assets/noctalia-zellij.kdl;
 
   gtk = {
     enable = true;

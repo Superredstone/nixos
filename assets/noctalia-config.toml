@@ -302,6 +302,10 @@ wallpaper_scheme = "dysfunctional"
     input_path = "templates/kitty.conf"
     output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia.conf"
 
+    [theme.templates.user.zellij]
+    input_path = "templates/zellij.kdl"
+    output_path = "$XDG_CONFIG_HOME/zellij/themes/noctalia.kdl"
+
     # recolors already-open terminals live via OSC escape sequences
     [theme.templates.user.terminal-sequences]
     input_path = "templates/terminal-sequences"
