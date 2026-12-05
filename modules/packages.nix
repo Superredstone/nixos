@@ -79,35 +79,40 @@
 
         vim # The only and one great editor
         # The only and one great editor improved even further, recolored by noctalia's neovim template
-        (inputs.nixvim.packages.${stdenv.hostPlatform.system}.default.extend {
-          extraPlugins = [ vimPlugins.base16-nvim ];
-          # catppuccin hardcodes neo-tree/lualine colors; let the noctalia base16 palette be the only scheme
-          colorscheme = lib.mkForce null;
-          # onedark's setup calls load(), which applies it regardless of `colorscheme`
-          colorschemes.onedark.enable = lib.mkForce false;
-          # lualine's base16 theme reads base16-nvim's palette; "auto" renders white here
-          plugins.lualine.settings.options.theme = "base16";
-          # themable sets bufferline's groups as defaults, so a reload can't replace the startup colors
-          plugins.bufferline.settings.options.themable = false;
-          extraConfigLuaPost = ''
-            -- packaged nvim doesn't search ~/.config/nvim/lua; the generated file require()s itself on SIGUSR1 reload
-            package.path = vim.fn.stdpath("config") .. "/lua/?.lua;" .. package.path
-            local ok, matugen = pcall(require, "matugen")
-            if ok then matugen.setup() end
-            -- lualine (and other plugins) rebuild their colors on ColorScheme, which base16 setup doesn't fire
-            local function notify()
-              vim.api.nvim_exec_autocmds("ColorScheme", {})
-              -- lualine caches its theme module; drop it and re-apply the current config
-              package.loaded["lualine.themes.base16"] = nil
-              local lualine = require("lualine")
-              lualine.setup(lualine.get_config())
-            end
-            if ok then notify() end
-            local sig = vim.uv.new_signal()
-            -- registered after matugen's own SIGUSR1 handler, and scheduled twice, so it runs after the reload
-            sig:start("sigusr1", function() vim.schedule(function() vim.schedule(notify) end) end)
-          '';
-        })
+        (
+          if builtins.elem "umbriel" currentSystemDe then
+            inputs.nixvim.packages.${stdenv.hostPlatform.system}.default.extend {
+              extraPlugins = [ vimPlugins.base16-nvim ];
+              # catppuccin hardcodes neo-tree/lualine colors; let the noctalia base16 palette be the only scheme
+              colorscheme = lib.mkForce null;
+              # onedark's setup calls load(), which applies it regardless of `colorscheme`
+              colorschemes.onedark.enable = lib.mkForce false;
+              # lualine's base16 theme reads base16-nvim's palette; "auto" renders white here
+              plugins.lualine.settings.options.theme = "base16";
+              # themable sets bufferline's groups as defaults, so a reload can't replace the startup colors
+              plugins.bufferline.settings.options.themable = false;
+              extraConfigLuaPost = ''
+                -- packaged nvim doesn't search ~/.config/nvim/lua; the generated file require()s itself on SIGUSR1 reload
+                package.path = vim.fn.stdpath("config") .. "/lua/?.lua;" .. package.path
+                local ok, matugen = pcall(require, "matugen")
+                if ok then matugen.setup() end
+                -- lualine (and other plugins) rebuild their colors on ColorScheme, which base16 setup doesn't fire
+                local function notify()
+                  vim.api.nvim_exec_autocmds("ColorScheme", {})
+                  -- lualine caches its theme module; drop it and re-apply the current config
+                  package.loaded["lualine.themes.base16"] = nil
+                  local lualine = require("lualine")
+                  lualine.setup(lualine.get_config())
+                end
+                if ok then notify() end
+                local sig = vim.uv.new_signal()
+                -- registered after matugen's own SIGUSR1 handler, and scheduled twice, so it runs after the reload
+                sig:start("sigusr1", function() vim.schedule(function() vim.schedule(notify) end) end)
+              '';
+            }
+          else
+            inputs.nixvim.packages.${stdenv.hostPlatform.system}.default
+        )
       ];
 
       guiPackages = lib.optionals (!(builtins.elem "none" currentSystemDe)) [
