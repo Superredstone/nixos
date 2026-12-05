@@ -24,7 +24,7 @@
         slskd_soulseek_password = default;
         slskd_api_key = default;
         indexers_ilcorsaroblu_password = default;
-        gitea_registration_token = default;
+        forgejo_registration_token = default;
         navidrome_env = default;
         yamtrack_env = default;
         vaultwarden_env = default;

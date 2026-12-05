@@ -7,7 +7,7 @@
     ./cron.nix
     ./fail2ban.nix
     ./fluxer.nix
-    ./gitea.nix
+    ./forgejo.nix
     ./home-assistant.nix
     ./homebox.nix
     ./koito.nix

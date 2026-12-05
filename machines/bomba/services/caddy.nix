@@ -40,8 +40,11 @@
           header_up X-Real-IP {remote_host}
         }
       '';
+      "git.patrickcanal.it".extraConfig = ''
+        reverse_proxy :${toString config.services.forgejo.settings.server.HTTP_PORT}
+      '';
       "gitea.patrickcanal.it".extraConfig = ''
-        reverse_proxy :${toString config.services.gitea.settings.server.HTTP_PORT}
+        redir https://git.patrickcanal.it{uri} permanent
       '';
       "nextcloud.patrickcanal.it".extraConfig = ''
         reverse_proxy :8004
