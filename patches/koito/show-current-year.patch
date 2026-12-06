@@ -1,0 +1,24 @@
+From 783c90f666dc35b4e58271f33ce145bf49eb6f86 Mon Sep 17 00:00:00 2001
+From: Superredstone <patrickcanal3@gmail.com>
+Date: Sat, 5 Dec 2026 10:30:15 +0100
+Subject: [PATCH] fix: show current year in rewind
+
+---
+ client/app/routes/RewindPage.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/client/app/routes/RewindPage.tsx b/client/app/routes/RewindPage.tsx
+index 512ce55..73db314 100644
+--- a/client/app/routes/RewindPage.tsx
++++ b/client/app/routes/RewindPage.tsx
+@@ -162,7 +162,7 @@ export default function RewindPage() {
+                 {Array.from(
+                   {
+                     length:
+-                      new Date().getFullYear() - firstActivity.getFullYear(),
++                      new Date().getFullYear() - firstActivity.getFullYear() + 1,
+                   },
+                   (_, index) => firstActivity.getFullYear() + index,
+                 ).map((y) => (
+-- 
+2.56.1
