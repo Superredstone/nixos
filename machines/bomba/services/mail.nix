@@ -9,7 +9,8 @@ in
   security.acme = {
     acceptTerms = true;
     certs."mail.patrickcanal.it" = {
-      webroot = "/var/www/patrickcanal.it/public/";
+      # HTTP-01 challenges are served by the http://mail.patrickcanal.it vhost in caddy.nix
+      webroot = "/var/lib/acme/acme-challenge";
     };
   };
 

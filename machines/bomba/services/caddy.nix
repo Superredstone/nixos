@@ -30,6 +30,14 @@
       "test.patrickcanal.it".extraConfig = ''
         reverse_proxy 192.168.1.126:8000
       '';
+      # Plain HTTP only: serves ACME HTTP-01 challenges for the mailserver cert (see mail.nix)
+      "http://mail.patrickcanal.it".extraConfig = ''
+        handle /.well-known/acme-challenge/* {
+          root * /var/lib/acme/acme-challenge
+          file_server
+        }
+        respond 404
+      '';
       "bubi.patrickcanal.it".extraConfig = ''
         root * /var/www/bubi
         file_server
