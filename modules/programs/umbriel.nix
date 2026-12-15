@@ -31,6 +31,8 @@
       enable = true;
       defaultApplications = {
         "application/pdf" = "firefox.desktop";
+        # subtypes (code, configs, markdown) fall back to text/plain
+        "text/plain" = "nvim-kitty.desktop";
         "audio/*" = [
           "mpv.desktop"
         ];

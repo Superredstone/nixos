@@ -17,4 +17,13 @@
       size = 12;
     };
   };
+
+  # GLib can't find kitty for Terminal=true entries, so nvim.desktop opens nothing; launch it explicitly.
+  xdg.desktopEntries.nvim-kitty = {
+    name = "Neovim";
+    exec = "kitty nvim %F";
+    icon = "nvim";
+    noDisplay = true;
+    mimeType = [ "text/plain" ];
+  };
 }
