@@ -44,6 +44,7 @@
         fzf
         gh
         git
+        gitea-cli
         gitlab-ci-local
         glab
         gnumake
