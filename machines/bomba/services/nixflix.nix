@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   options,
   pkgs,
   ...
@@ -140,6 +141,8 @@ in
       settings.server.port = lidarrPort;
       config = {
         apiKey._secret = config.sops.secrets.lidarr_api_key.path;
+        # Upgrades delete the old file before moving the new one in: if the move fails, the track is gone
+        mediaManagement.recycleBin = "${baseDir}/recyclebin/lidarr";
         # Built-in "Any" profile, edited in place so existing artists keep it: only FLAC-class or 320-class, upgrade to lossless
         qualityProfiles = map (
           p:
@@ -268,4 +271,7 @@ in
       };
     };
   };
+
+  # Lidarr (group media) moves downloads out of slskd's folder, which needs group write on it
+  systemd.services.slskd.serviceConfig.UMask = lib.mkForce "0002";
 }
