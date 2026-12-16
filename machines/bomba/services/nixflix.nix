@@ -54,7 +54,7 @@ in
     flaresolverr.enable = true;
 
     slskd = {
-      enable = true;
+      enable = false;
       vpn.enable = false; # no nixflix VPN on bomba
       openFirewall = true;
       username = user;
