@@ -29,6 +29,7 @@
       basePackages = [
         # CLI utils
         android-tools
+        ansible
         bat
         bintools
         btop
