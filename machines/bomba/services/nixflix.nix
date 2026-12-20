@@ -137,7 +137,7 @@ in
     };
 
     lidarr = {
-      enable = true;
+      enable = false; # replaced by Zuppa (zuppa.nix)
       settings.server.port = lidarrPort;
       config = {
         apiKey._secret = config.sops.secrets.lidarr_api_key.path;

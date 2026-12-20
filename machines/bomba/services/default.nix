@@ -19,10 +19,11 @@
     ./octoprint.nix
     ./paperless.nix
     ./patrickcanal.it.nix
-    ./soularr.nix
+    # ./soularr.nix # needs Lidarr, replaced by Zuppa
     ./teamspeak.nix
     ./vaultwarden.nix
     ./yamtrack.nix
+    ./zuppa.nix
   ];
 
   services.openssh.enable = true;
