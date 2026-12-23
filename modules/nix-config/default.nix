@@ -46,6 +46,9 @@
     GOPATH = "$HOME/.go";
   };
 
+  # Remote servers usually lack the xterm-kitty terminfo entry
+  programs.ssh.extraConfig = "SetEnv TERM=xterm-256color";
+
   programs.fish.enable = true; # This must be true before initializing my user
   users.users.${currentSystemUser} = {
     isNormalUser = true;
