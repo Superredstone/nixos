@@ -1,0 +1,127 @@
+diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_program.cpp
+--- a/lib/render/programs/rect_program.cpp	2026-12-24 08:32:36.233176327 +0100
++++ b/lib/render/programs/rect_program.cpp	2026-12-24 08:32:36.423900509 +0100
+@@ -270,6 +270,26 @@
+     return mix(c2, c3, gradient_segment_t(position, stops.z, stops.w));
+ }
+ 
++uniform int u_gloss;
++
++// Glass bubble: a bright cap with a crisp curved lower edge, a deeper middle, a
++// glow rising from the bottom and a light rim. Heights are capped in pixels so
++// large cards get a sheen along their edges instead of a half-height band.
++vec3 glossy(vec3 color, vec2 point, vec2 size, float distance) {
++    float side = point.x / size.x * 2.0 - 1.0;
++    float cap = min(size.y * 0.52, 30.0);
++    float edge = cap * (1.0 - 0.22 * side * side);
++    float in_cap = 1.0 - smoothstep(edge - 1.0, edge + 1.0, point.y);
++    float glow_height = min(size.y * 0.45, 44.0);
++    float glow = smoothstep(size.y - glow_height, size.y, point.y);
++    float rim = 1.0 - smoothstep(0.5, 2.5, -distance);
++
++    vec3 deep = color * mix(vec3(0.84, 0.92, 0.97), vec3(1.0), smoothstep(edge, edge + 60.0, point.y));
++    vec3 result = mix(deep, mix(color, vec3(1.0), mix(0.50, 0.14, clamp(point.y / cap, 0.0, 1.0))), in_cap);
++    result = mix(result, vec3(0.80, 0.97, 1.0), glow * 0.32);
++    return mix(result, vec3(1.0), rim * 0.40);
++}
++
+ void main() {
+     float aa = max(u_softness, 0.85);
+     vec2 local_point = v_pixel;
+@@ -350,6 +370,12 @@
+         fill_base = gradient_fill(gradient_pos);
+     }
+ 
++    // Rounded shapes only: square ones are scrims and separators. Small ones are dots and tracks.
++    float max_radius = max(max(u_radii.x, u_radii.y), max(u_radii.z, u_radii.w));
++    if (u_gloss == 1 && u_fill_mode == 1 && u_invert_fill == 0 && max_radius > 0.0 && min(u_rect_size.x, u_rect_size.y) >= 10.0) {
++        fill_base.rgb = glossy(fill_base.rgb, local_point, u_rect_size, outer_distance);
++    }
++
+     if (!border) {
+         float out_alpha = fill_base.a * outer_coverage;
+         if (out_alpha <= 0.0) {
+@@ -431,6 +457,7 @@
+   m_shadowExclusionLogicalInsetLocation = glGetUniformLocation(m_program.id(), "u_shadow_exclusion_logical_inset");
+   m_shadowExclusionRadiiLocation = glGetUniformLocation(m_program.id(), "u_shadow_exclusion_radii");
+   m_transformLocation = glGetUniformLocation(m_program.id(), "u_transform");
++  m_glossLocation = glGetUniformLocation(m_program.id(), "u_gloss");
+ 
+   if (m_positionLocation < 0
+       || m_surfaceSizeLocation < 0
+@@ -498,6 +525,7 @@
+   m_shadowExclusionLogicalInsetLocation = -1;
+   m_shadowExclusionRadiiLocation = -1;
+   m_transformLocation = -1;
++  m_glossLocation = -1;
+ }
+ 
+ void RectProgram::abandon() noexcept { m_program.abandon(); }
+@@ -534,6 +562,7 @@
+     fillMode = 2;
+   }
+   glUniform1i(m_fillModeLocation, fillMode);
++  glUniform1i(m_glossLocation, gloss ? 1 : 0);
+   glUniform2f(
+       m_gradientDirectionLocation, style.gradientDirection == GradientDirection::Horizontal ? 1.0F : 0.0F,
+       style.gradientDirection == GradientDirection::Vertical ? 1.0F : 0.0F
+diff -ru a/lib/render/programs/rect_program.h b/lib/render/programs/rect_program.h
+--- a/lib/render/programs/rect_program.h	2026-12-24 08:32:36.233187138 +0100
++++ b/lib/render/programs/rect_program.h	2026-12-24 08:32:36.423702026 +0100
+@@ -15,6 +15,9 @@
+   RectProgram(const RectProgram&) = delete;
+   RectProgram& operator=(const RectProgram&) = delete;
+ 
++  // Set from [shell] gloss.
++  static inline bool gloss = false;
++
+   void ensureInitialized();
+   void destroy();
+   void abandon() noexcept;
+@@ -56,4 +59,5 @@
+   GLint m_shadowExclusionLogicalInsetLocation = -1;
+   GLint m_shadowExclusionRadiiLocation = -1;
+   GLint m_transformLocation = -1;
++  GLint m_glossLocation = -1;
+ };
+diff -ru a/src/app/application_services.cpp b/src/app/application_services.cpp
+--- a/src/app/application_services.cpp	2026-12-24 08:32:36.273978422 +0100
++++ b/src/app/application_services.cpp	2026-12-24 08:32:36.423652613 +0100
+@@ -49,6 +49,7 @@
+ #include "pipewire/pipewire_spectrum.h"
+ #include "pipewire/sound_player.h"
+ #include "pipewire/wireplumber_mixer.h"
++#include "render/programs/rect_program.h"
+ #include "render/animation/motion_service.h"
+ #include "render/backend/render_backend.h"
+ #include "render/core/texture_manager.h"
+@@ -583,6 +584,7 @@
+     motion.setEnabled(m_configService.config().shell.animation.enabled);
+   };
+   auto applyStyleConfig = [this] {
++    RectProgram::gloss = m_configService.config().shell.gloss;
+     Style::setCornerRadiusScale(m_configService.config().shell.cornerRadiusScale);
+     Style::setButtonBordersEnabled(m_configService.config().shell.buttonBorders);
+     Style::setInputBordersEnabled(m_configService.config().shell.inputBorders);
+diff -ru a/src/config/config_types.h b/src/config/config_types.h
+--- a/src/config/config_types.h	2026-12-24 08:32:36.276245469 +0100
++++ b/src/config/config_types.h	2026-12-24 08:32:36.423300145 +0100
+@@ -1341,6 +1341,7 @@
+   };
+ 
+   float cornerRadiusScale = 1.0F;
++  bool gloss = false; // shade filled shapes like glass bubbles
+   bool buttonBorders = true;
+   bool inputBorders = true;
+   bool popupBorders = true;
+diff -ru a/src/config/schema/config_schema_shell.cpp b/src/config/schema/config_schema_shell.cpp
+--- a/src/config/schema/config_schema_shell.cpp	2026-12-24 08:32:36.276388667 +0100
++++ b/src/config/schema/config_schema_shell.cpp	2026-12-24 08:32:36.423415100 +0100
+@@ -413,6 +413,7 @@
+   const Schema<ShellConfig>& shellSchema() {
+     static const Schema<ShellConfig> s = {
+         field(&ShellConfig::cornerRadiusScale, "corner_radius_scale", kCornerRadiusScaleRange),
++        field(&ShellConfig::gloss, "gloss"),
+         field(&ShellConfig::buttonBorders, "button_borders"),
+         field(&ShellConfig::inputBorders, "input_borders"),
+         field(&ShellConfig::popupBorders, "popup_borders"),
