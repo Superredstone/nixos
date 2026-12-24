@@ -1,0 +1,36 @@
+[appearance]
+border_width = 1
+corner_radius = 14
+
+[appearance.shadow]
+softness = 40
+offset_y = 8
+
+[appearance.blur]
+radius = 8
+passes = 3
+saturation = 1.4
+brightness = 0.85
+
+[appearance.title_bar]
+mode = "on"
+height = 30
+title_align = "center"
+button_position = "right"
+button_glyph = "always"
+
+[colors]
+shadow = "#00081499"
+
+[colors.title_bar]
+# umbriel skips the gloss shader when these are too transparent (0x30 is, 0x80 is not)
+background = "#0f4a7480"
+background_unfocused = "#071c2e80"
+
+[effects.preset.aero-dark-gloss]
+kind = "backdrop"
+# relative to ~/.config/umbriel, where the active theme is linked
+shader = "../desktop-themes/aero-dark/gloss.glsl"
+
+[[window_rule]]
+backdrop_effect = "aero-dark-gloss"

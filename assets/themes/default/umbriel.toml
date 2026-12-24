@@ -1,0 +1,16 @@
+# Base look, always loaded; other themes only override what they change
+[appearance]
+border_width = 2
+corner_radius = 8
+
+[appearance.shadow]
+enabled = true
+softness = 30
+offset_x = 0
+offset_y = 5
+
+[colors]
+shadow = "#00000077"
+
+[appearance.blur]
+radius = 3

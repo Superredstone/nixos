@@ -5,9 +5,12 @@
 # Noctalia theme, if it generates one
 # absolute: config.toml is a symlink into /nix/store, so relative paths resolve there
 files = [
+  "/home/r3ddy/.config/desktop-themes/default/umbriel.toml",
   "/home/r3ddy/.config/umbriel/noctalia.toml",
   # Written by the barrulus/umbriel-shaders noctalia plugin
   "/home/r3ddy/.config/umbriel/noctalia-shaders.toml",
+  # Symlink written by desktop-theme, absent for default; last so a theme can override noctalia's colors
+  "/home/r3ddy/.config/umbriel/theme.toml",
 ]
 
 [general]
@@ -41,22 +44,6 @@ mode = "1920x1080@179.998"
 [output.HDMI-A-1]
 mode = "1920x1080@60.000"
 
-[appearance]
-border_width = 2
-corner_radius = 8
-
-[appearance.shadow]
-enabled = true
-softness = 30
-offset_x = 0
-offset_y = 5
-
-[colors]
-shadow = "#00000077"
-
-[appearance.blur]
-radius = 3
-
 [layout]
 mode = "scrolling"
 gap = 16
@@ -77,6 +64,7 @@ shortcuts = true
 "Mod+Shift+Slash" = "cheatsheet-toggle"
 "Mod+Return" = { action = "spawn kitty", repeat = false }
 "Mod+B" = { action = "spawn firefox", repeat = false }
+"Mod+T" = { action = "spawn desktop-theme", repeat = false }
 "Super+Alt+L" = "spawn noctalia msg session lock"
 "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
 
