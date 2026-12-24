@@ -1,7 +1,7 @@
 diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_program.cpp
---- a/lib/render/programs/rect_program.cpp	2026-12-24 08:32:36.233176327 +0100
-+++ b/lib/render/programs/rect_program.cpp	2026-12-24 08:32:36.423900509 +0100
-@@ -270,6 +270,26 @@
+--- a/lib/render/programs/rect_program.cpp	2026-12-24 10:10:48.476734779 +0100
++++ b/lib/render/programs/rect_program.cpp	2026-12-24 10:11:21.831895917 +0100
+@@ -270,6 +270,28 @@
      return mix(c2, c3, gradient_segment_t(position, stops.z, stops.w));
  }
  
@@ -11,6 +11,8 @@ diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_progr
 +// glow rising from the bottom and a light rim. Heights are capped in pixels so
 +// large cards get a sheen along their edges instead of a half-height band.
 +vec3 glossy(vec3 color, vec2 point, vec2 size, float distance) {
++    // Dark fills carry light text, so they only get a faint gloss.
++    float strength = mix(0.4, 1.0, smoothstep(0.12, 0.24, dot(color, vec3(0.299, 0.587, 0.114))));
 +    float side = point.x / size.x * 2.0 - 1.0;
 +    float cap = min(size.y * 0.52, 30.0);
 +    float edge = cap * (1.0 - 0.22 * side * side);
@@ -20,15 +22,15 @@ diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_progr
 +    float rim = 1.0 - smoothstep(0.5, 2.5, -distance);
 +
 +    vec3 deep = color * mix(vec3(0.84, 0.92, 0.97), vec3(1.0), smoothstep(edge, edge + 60.0, point.y));
-+    vec3 result = mix(deep, mix(color, vec3(1.0), mix(0.50, 0.14, clamp(point.y / cap, 0.0, 1.0))), in_cap);
-+    result = mix(result, vec3(0.80, 0.97, 1.0), glow * 0.32);
++    vec3 result = mix(deep, mix(color, vec3(1.0), strength * mix(0.50, 0.14, clamp(point.y / cap, 0.0, 1.0))), in_cap);
++    result = mix(result, vec3(0.80, 0.97, 1.0), glow * 0.32 * strength);
 +    return mix(result, vec3(1.0), rim * 0.40);
 +}
 +
  void main() {
      float aa = max(u_softness, 0.85);
      vec2 local_point = v_pixel;
-@@ -350,6 +370,12 @@
+@@ -350,6 +372,12 @@
          fill_base = gradient_fill(gradient_pos);
      }
  
@@ -41,7 +43,7 @@ diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_progr
      if (!border) {
          float out_alpha = fill_base.a * outer_coverage;
          if (out_alpha <= 0.0) {
-@@ -431,6 +457,7 @@
+@@ -431,6 +459,7 @@
    m_shadowExclusionLogicalInsetLocation = glGetUniformLocation(m_program.id(), "u_shadow_exclusion_logical_inset");
    m_shadowExclusionRadiiLocation = glGetUniformLocation(m_program.id(), "u_shadow_exclusion_radii");
    m_transformLocation = glGetUniformLocation(m_program.id(), "u_transform");
@@ -49,7 +51,7 @@ diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_progr
  
    if (m_positionLocation < 0
        || m_surfaceSizeLocation < 0
-@@ -498,6 +525,7 @@
+@@ -498,6 +527,7 @@
    m_shadowExclusionLogicalInsetLocation = -1;
    m_shadowExclusionRadiiLocation = -1;
    m_transformLocation = -1;
@@ -57,7 +59,7 @@ diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_progr
  }
  
  void RectProgram::abandon() noexcept { m_program.abandon(); }
-@@ -534,6 +562,7 @@
+@@ -534,6 +564,7 @@
      fillMode = 2;
    }
    glUniform1i(m_fillModeLocation, fillMode);
@@ -66,8 +68,8 @@ diff -ru a/lib/render/programs/rect_program.cpp b/lib/render/programs/rect_progr
        m_gradientDirectionLocation, style.gradientDirection == GradientDirection::Horizontal ? 1.0F : 0.0F,
        style.gradientDirection == GradientDirection::Vertical ? 1.0F : 0.0F
 diff -ru a/lib/render/programs/rect_program.h b/lib/render/programs/rect_program.h
---- a/lib/render/programs/rect_program.h	2026-12-24 08:32:36.233187138 +0100
-+++ b/lib/render/programs/rect_program.h	2026-12-24 08:32:36.423702026 +0100
+--- a/lib/render/programs/rect_program.h	2026-12-24 10:10:48.476768486 +0100
++++ b/lib/render/programs/rect_program.h	2026-12-24 10:10:48.879133397 +0100
 @@ -15,6 +15,9 @@
    RectProgram(const RectProgram&) = delete;
    RectProgram& operator=(const RectProgram&) = delete;
@@ -85,8 +87,8 @@ diff -ru a/lib/render/programs/rect_program.h b/lib/render/programs/rect_program
 +  GLint m_glossLocation = -1;
  };
 diff -ru a/src/app/application_services.cpp b/src/app/application_services.cpp
---- a/src/app/application_services.cpp	2026-12-24 08:32:36.273978422 +0100
-+++ b/src/app/application_services.cpp	2026-12-24 08:32:36.423652613 +0100
+--- a/src/app/application_services.cpp	2026-12-24 10:10:48.521880338 +0100
++++ b/src/app/application_services.cpp	2026-12-24 10:10:48.879300825 +0100
 @@ -49,6 +49,7 @@
  #include "pipewire/pipewire_spectrum.h"
  #include "pipewire/sound_player.h"
@@ -104,8 +106,8 @@ diff -ru a/src/app/application_services.cpp b/src/app/application_services.cpp
      Style::setButtonBordersEnabled(m_configService.config().shell.buttonBorders);
      Style::setInputBordersEnabled(m_configService.config().shell.inputBorders);
 diff -ru a/src/config/config_types.h b/src/config/config_types.h
---- a/src/config/config_types.h	2026-12-24 08:32:36.276245469 +0100
-+++ b/src/config/config_types.h	2026-12-24 08:32:36.423300145 +0100
+--- a/src/config/config_types.h	2026-12-24 10:10:48.547098008 +0100
++++ b/src/config/config_types.h	2026-12-24 10:10:48.879547661 +0100
 @@ -1341,6 +1341,7 @@
    };
  
@@ -115,8 +117,8 @@ diff -ru a/src/config/config_types.h b/src/config/config_types.h
    bool inputBorders = true;
    bool popupBorders = true;
 diff -ru a/src/config/schema/config_schema_shell.cpp b/src/config/schema/config_schema_shell.cpp
---- a/src/config/schema/config_schema_shell.cpp	2026-12-24 08:32:36.276388667 +0100
-+++ b/src/config/schema/config_schema_shell.cpp	2026-12-24 08:32:36.423415100 +0100
+--- a/src/config/schema/config_schema_shell.cpp	2026-12-24 10:10:48.548407725 +0100
++++ b/src/config/schema/config_schema_shell.cpp	2026-12-24 10:10:48.879734803 +0100
 @@ -413,6 +413,7 @@
    const Schema<ShellConfig>& shellSchema() {
      static const Schema<ShellConfig> s = {
